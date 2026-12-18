@@ -14,7 +14,7 @@ Kichik do'kon uchun Telegram bot. Biznes egasiga telefonda 1–2 daqiqada ko'rsa
 - 🔔 Yangi buyurtma darhol telefonga keladi, holatini bitta tugma bilan o'zgartiradi
 - 📊 Bugungi hisobot: buyurtmalar soni, tushum, eng ko'p sotilgan mahsulot, nasiya
 - 💳 Nasiya daftari: qarzni yozish, "To'landi" tugmasi, qarzdorga bitta tugma bilan eslatma yuborish
-- ⏰ Har kuni 21:00 da hisobot avtomatik keladi. Muddati o'tgan qarzdorlarga eslatma 3 kunda bir marta o'zi yuboriladi
+- ⏰ Har kuni kechqurun hisobot avtomatik keladi. Muddati o'tgan qarzdorlarga eslatma 3 kunda bir marta o'zi yuboriladi
 - 📥 Barcha buyurtma va nasiyani Excel faylda yuklab olish
 - 🧪 Demo ma'lumot: ko'rsatishdan oldin hisobot bo'sh turmasligi uchun 6 ta namuna buyurtma va 2 ta nasiya qo'shadi
 
@@ -34,9 +34,16 @@ Mahsulotlarni o'zgartirish uchun `products.json` faylini tahrirlang, keyin `doko
 
 Token maxfiy. Uni hech kimga bermang va `.env` faylini hech qayerga joylamang.
 
-## Botni doim ishlab turadigan qilish
+## Serverda doimiy ishlatish (Vercel + Neon, bepul)
 
-Kompyuter o'chsa, bot ham to'xtaydi. Mijozga topshirishda botni serverga qo'yish kerak, masalan Render, Railway yoki arzon VPS. Bu oyiga taxminan 5–7 dollar turadi.
+Serverda bot xabarlarni o'zi so'ramaydi: Telegram har bir xabarni `/api/webhook` manziliga yuboradi. Ma'lumotlar Neon Postgres bazasida saqlanadi. Kunlik hisobot Vercel Cron orqali har kuni 21:00–22:00 orasida keladi.
+
+1. Vercel'da GitHub repodan loyiha yarating.
+2. Loyiha → **Storage** → **Neon** (Postgres) ulang. `DATABASE_URL` o'zi qo'shiladi.
+3. Loyiha → **Settings → Environment Variables** ga `BOT_TOKEN` qo'shing. `ADMIN_IDS` va kerak bo'lsa do'kon ma'lumotlarini ham shu yerga qo'shing, keyin **Redeploy** qiling.
+4. Kompyuterda bir marta: `python scripts/set_webhook.py https://LOYIHA.vercel.app`
+
+Botni kompyuterga qaytarish uchun: `python scripts/set_webhook.py --delete`, keyin `python bot.py`. Webhook o'rnatilgan paytda `bot.py` ishga tushmaydi. Bu atayin qilingan: kompyuterdagi bot serverdagisini tasodifan o'chirib qo'ymasligi kerak.
 
 ## Biznes egasiga qanday ko'rsatish (1 daqiqalik demo)
 

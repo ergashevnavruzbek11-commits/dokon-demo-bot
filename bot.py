@@ -17,7 +17,6 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import (BufferedInputFile, CallbackQuery, KeyboardButton,
                            Message, ReplyKeyboardMarkup, ReplyKeyboardRemove)
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -634,7 +633,28 @@ async def faq(m: Message):
 
 
 # ---------- Har kungi avtomatik ish: hisobot + eslatmalar ----------
-async def daily_job(bot: Bot):
+async def run_daily(bot: Bot, force: bool = False) -> str:
+    """Muddati o'tgan qarzdorlarga eslatma yuboradi va adminlarga kunlik hisobot jo'natadi.
+
+    Bir kunda faqat bir marta bajariladi (force=True bo'lmasa).
+    """
+    db.init_db()
+    if not force and not db.claim_daily_run(db.today()):
+        return "bugun allaqachon bajarilgan"
+    sent = 0
+    for d in db.debts_to_remind():
+        sent += await send_reminder(bot, d)
+    text = report_text(db.day_report()) + f"\n\n🔔 Bugun avtomatik eslatma: {sent} ta"
+    for aid in ADMIN_IDS:
+        try:
+            await bot.send_message(aid, text)
+        except Exception as e:
+            log.warning("Hisobot yuborilmadi %s: %s", aid, e)
+    return f"hisobot yuborildi, eslatmalar: {sent}"
+
+
+async def daily_loop(bot: Bot):
+    """Kompyuterda ishlaganda: har kuni REPORT_HOUR da run_daily ni chaqiradi."""
     while True:
         now = datetime.now(TZ)
         nxt = now.replace(hour=REPORT_HOUR, minute=0, second=0, microsecond=0)
@@ -642,35 +662,47 @@ async def daily_job(bot: Bot):
             nxt += timedelta(days=1)
         await asyncio.sleep((nxt - now).total_seconds())
         try:
-            sent = 0
-            for d in db.debts_to_remind():
-                sent += await send_reminder(bot, d)
-            text = report_text(db.day_report()) + f"\n\n🔔 Bugun avtomatik eslatma: {sent} ta"
-            for aid in ADMIN_IDS:
-                await bot.send_message(aid, text)
+            await run_daily(bot)
         except Exception as e:
             log.exception("Kunlik ishda xato: %s", e)
 
 
-async def health_server():
-    """Render web xizmati uchun: PORT berilgan bo'lsa, oddiy "ishlayapman" sahifasini ochadi."""
-    port = os.getenv("PORT")
-    if not port:
-        return
-    from aiohttp import web
-
-    async def ok(_):
-        return web.Response(text="Do'kon boti ishlayapti")
-
-    app = web.Application()
-    app.router.add_get("/", ok)
-    app.router.add_get("/healthz", ok)
-    runner = web.AppRunner(app)
-    await runner.setup()
-    await web.TCPSite(runner, "0.0.0.0", int(port)).start()
-    log.info("Health server %s portda", port)
+# ---------- Webhook (Vercel) ----------
+_dp: Dispatcher | None = None
 
 
+def get_dispatcher() -> Dispatcher:
+    global _dp
+    if _dp is None:
+        from storage import DBStorage
+        _dp = Dispatcher(storage=DBStorage())
+        _dp.include_router(router)
+    return _dp
+
+
+def webhook_secret() -> str:
+    """Telegram yuborgan so'rov haqiqiy ekanini tekshirish uchun (tokendan hosil qilinadi)."""
+    import hashlib
+    return hashlib.sha256(("dokon-webhook:" + TOKEN).encode()).hexdigest()[:48]
+
+
+def new_bot() -> Bot:
+    return Bot(TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+
+
+async def process_update(payload: dict) -> None:
+    from aiogram.types import Update
+    db.init_db()
+    async with new_bot() as bot:
+        await get_dispatcher().feed_update(bot, Update.model_validate(payload, context={"bot": bot}))
+
+
+async def run_daily_once(force: bool = False) -> str:
+    async with new_bot() as bot:
+        return await run_daily(bot, force=force)
+
+
+# ---------- Kompyuterda ishga tushirish (polling) ----------
 async def main():
     logging.basicConfig(level=logging.INFO)
     if not TOKEN:
@@ -678,12 +710,17 @@ async def main():
     if not ADMIN_IDS:
         log.warning("ADMIN_IDS bo'sh — admin panel hech kimga ko'rinmaydi.")
     db.init_db()
-    bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
-    dp = Dispatcher(storage=MemoryStorage())
-    dp.include_router(router)
-    await health_server()
-    asyncio.create_task(daily_job(bot))
+    bot = new_bot()
+    info = await bot.get_webhook_info()
+    if info.url and os.getenv("FORCE_POLLING") != "1":
+        await bot.session.close()
+        raise SystemExit(
+            "Bot hozir serverda (webhook) ishlayapti: " + info.url + "\n"
+            "Kompyuterda ishga tushirish serverdagi botni o'chirib qo'yadi. "
+            "Baribir kerak bo'lsa: FORCE_POLLING=1 bilan ishga tushiring.")
     await bot.delete_webhook(drop_pending_updates=False)
+    dp = get_dispatcher()
+    asyncio.create_task(daily_loop(bot))
     await dp.start_polling(bot)
 
 

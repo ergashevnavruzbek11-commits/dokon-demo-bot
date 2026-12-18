@@ -1,0 +1,5 @@
+.env
+.venv
+*.db
+*.log
+ishga_tushir.bat
