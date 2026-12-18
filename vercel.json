@@ -1,10 +1,4 @@
 {
-  "functions": {
-    "api/*.py": {
-      "includeFiles": "{bot.py,db.py,storage.py,products.json}",
-      "maxDuration": 30
-    }
-  },
   "crons": [
     { "path": "/api/cron", "schedule": "0 16 * * *" }
   ]

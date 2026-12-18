@@ -1,0 +1,14 @@
+[project]
+name = "dokon-demo-bot"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiogram>=3.13,<4",
+    "python-dotenv>=1.0",
+    "openpyxl>=3.1",
+    "tzdata>=2024.1",
+    "psycopg[binary]>=3.2",
+]
+
+[tool.vercel]
+entrypoint = "app:app"

@@ -36,7 +36,7 @@ Token maxfiy. Uni hech kimga bermang va `.env` faylini hech qayerga joylamang.
 
 ## Serverda doimiy ishlatish (Vercel + Neon, bepul)
 
-Serverda bot xabarlarni o'zi so'ramaydi: Telegram har bir xabarni `/api/webhook` manziliga yuboradi. Ma'lumotlar Neon Postgres bazasida saqlanadi. Kunlik hisobot Vercel Cron orqali har kuni 21:00–22:00 orasida keladi.
+Serverda bot xabarlarni o'zi so'ramaydi: Telegram har bir xabarni `/api/webhook` manziliga (`app.py`) yuboradi. Ma'lumotlar Neon Postgres bazasida saqlanadi. Kunlik hisobot Vercel Cron orqali har kuni 21:00–22:00 orasida keladi.
 
 1. Vercel'da GitHub repodan loyiha yarating.
 2. Loyiha → **Storage** → **Neon** (Postgres) ulang. `DATABASE_URL` o'zi qo'shiladi.
