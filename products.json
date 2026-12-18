@@ -1,0 +1,19 @@
+[
+  {"category": "🥛 Sut mahsulotlari", "name": "Sut 1 l", "price": 12000, "unit": "dona"},
+  {"category": "🥛 Sut mahsulotlari", "name": "Qatiq 0,5 l", "price": 9000, "unit": "dona"},
+  {"category": "🥛 Sut mahsulotlari", "name": "Tvorog 400 g", "price": 22000, "unit": "dona"},
+  {"category": "🥛 Sut mahsulotlari", "name": "Saryog' 200 g", "price": 28000, "unit": "dona"},
+  {"category": "🍞 Non va un", "name": "Non (tandir)", "price": 4000, "unit": "dona"},
+  {"category": "🍞 Non va un", "name": "Un 1-nav 10 kg", "price": 85000, "unit": "qop"},
+  {"category": "🍞 Non va un", "name": "Makaron 1 kg", "price": 14000, "unit": "dona"},
+  {"category": "🧂 Oziq-ovqat", "name": "Guruch Lazer 1 kg", "price": 24000, "unit": "kg"},
+  {"category": "🧂 Oziq-ovqat", "name": "Paxta yog'i 1 l", "price": 23000, "unit": "dona"},
+  {"category": "🧂 Oziq-ovqat", "name": "Shakar 1 kg", "price": 13000, "unit": "kg"},
+  {"category": "🧂 Oziq-ovqat", "name": "Choy (ko'k) 100 g", "price": 11000, "unit": "dona"},
+  {"category": "🥤 Ichimliklar", "name": "Suv 1,5 l", "price": 4000, "unit": "dona"},
+  {"category": "🥤 Ichimliklar", "name": "Gazli ichimlik 1,5 l", "price": 12000, "unit": "dona"},
+  {"category": "🥤 Ichimliklar", "name": "Sharbat 1 l", "price": 15000, "unit": "dona"},
+  {"category": "🧼 Xo'jalik", "name": "Kir yuvish kukuni 3 kg", "price": 55000, "unit": "dona"},
+  {"category": "🧼 Xo'jalik", "name": "Idish yuvish vositasi", "price": 16000, "unit": "dona"},
+  {"category": "🧼 Xo'jalik", "name": "Sovun (4 dona)", "price": 18000, "unit": "pachka"}
+]
